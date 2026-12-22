@@ -1,0 +1,116 @@
+import pandas as pd
+import numpy as np
+from pathlib import Path
+
+# Dataset file
+DATA_FILE = Path.cwd() / "retail_sales.csv"
+
+
+def main():
+
+    # Create sample retail dataset
+    data = {
+        "product": [
+            "Notebook", "Pen", "Bag",
+            "Bottle", "Notebook", "File"
+        ],
+        "category": [
+            "Stationery", "Stationery", "Accessories",
+            "Accessories", "Stationery", "Stationery"
+        ],
+        "quantity": [10, 20, 2, np.nan, 10, 5],
+        "price": [50, 10, 600, 150, 50, np.nan]
+    }
+
+    pd.DataFrame(data).to_csv(DATA_FILE, index=False)
+
+    # Load dataset
+    df = pd.read_csv(DATA_FILE)
+
+    print("ORIGINAL DATA")
+    print(df.to_string(index=False))
+
+    # Inspect data types
+    print("\nDATA TYPES")
+    print(df.dtypes.to_string())
+
+    # Check missing values
+    print("\nMISSING VALUES")
+    print(df.isnull().sum())
+
+    # Check duplicate rows
+    print("\nDUPLICATE ROWS")
+    print(df.duplicated().sum())
+
+    # Clean data
+    df = df.drop_duplicates()
+
+    df["quantity"] = df["quantity"].fillna(
+        df["quantity"].median()
+    )
+
+    df["price"] = df["price"].fillna(
+        df["price"].median()
+    )
+
+    # Correct data types
+    df["quantity"] = df["quantity"].astype(int)
+    df["price"] = df["price"].astype(float)
+
+    # Calculate sales
+    df["sales"] = df["quantity"] * df["price"]
+
+    print("\nCLEANED DATA")
+    print(df.to_string(index=False))
+
+    # Filter data
+    print("\nFILTER: SALES >= 500")
+    print(
+        df[df["sales"] >= 500].to_string(index=False)
+    )
+
+    # Sort data
+    print("\nSORTED BY SALES (HIGH TO LOW)")
+    print(
+        df.sort_values(
+            "sales", ascending=False
+        )[["product", "sales"]].to_string(index=False)
+    )
+
+    # Group and aggregate
+    print("\nTOTAL SALES BY CATEGORY")
+    print(
+        df.groupby("category")["sales"].sum().to_string()
+    )
+
+    # NumPy vectorised calculation
+    quantities = df["quantity"].to_numpy()
+    prices = df["price"].to_numpy()
+
+    vector_result = quantities * prices
+
+    # Python loop calculation
+    loop_result = [
+        int(q) * float(p)
+        for q, p in zip(quantities, prices)
+    ]
+
+    print("\nNUMPY VECTORISED SALES:")
+    print(vector_result.tolist())
+
+    print("\nPYTHON LOOP SALES:")
+    print(loop_result)
+
+    print("\nRESULTS ARE EQUAL:")
+    print(np.allclose(vector_result, loop_result))
+
+    # Save cleaned dataset
+    df.to_csv("cleaned_retail_sales.csv", index=False)
+
+    print("\nPrepared by varsha")
+    print("Cleaned dataset saved successfully!")
+    print("DATA CLEANING COMPLETED!")
+
+
+if __name__ == "__main__":
+    main()
